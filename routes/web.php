@@ -120,6 +120,10 @@ Route::group([], function () {
     Route::put("/ferias-ausencias/{id}", [FeriasController::class, "update"])->name(
         "ferias.update",
     );
+    Route::get("/ferias-ausencias/exportar-pdf", [
+        FeriasController::class,
+        "relatorioPdf",
+    ])->name("ferias.exportarPdf");
 
     // Rotas de Avaliações
     Route::get("/avaliacoes", [AvaliacaoController::class, "index"])->name(
