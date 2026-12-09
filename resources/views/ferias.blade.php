@@ -269,6 +269,22 @@
                     + Registar Férias / Licença
                 </button>
                 @endif
+
+                <form action="{{ route('ferias.exportarPdf') }}" method="GET" class="d-flex align-items-center gap-2">
+                    <label class="form-label-compact mb-0" style="font-size:11px;">Ano:</label>
+                    <select name="ano" class="form-select form-control-compact" style="width:110px; font-size:12px;">
+                        @php
+                            $anoAtual = (int) date('Y');
+                        @endphp
+                        @for($y = $anoAtual - 5; $y <= $anoAtual; $y++)
+                            <option value="{{ $y }}" {{ (request()->query('ano', $anoAtual) == $y) ? 'selected' : '' }}>{{ $y }}</option>
+                        @endfor
+                    </select>
+                    <button class="btn btn-outline-secondary btn-sm px-3" type="submit" style="height:38px;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        Exportar PDF
+                    </button>
+                </form>
             </div>
         </div>
 

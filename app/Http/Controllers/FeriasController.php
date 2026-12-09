@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Barryvdh\DomPDF\PDF;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -93,6 +94,49 @@ class FeriasController extends Controller
                 'avisosFerias',
             ),
         );
+    }
+
+    public function relatorioPdf(Request $request)
+    {
+        $ano = (int) ($request->query('ano') ?? Carbon::now()->year);
+
+        $registos = DB::table('ausencias')
+            ->join('funcionarios', 'ausencias.funcionario_id', '=', 'funcionarios.id')
+            ->where('ausencias.tipo', self::TIPO_FERIAS_ANUAIS)
+            ->where('ausencias.estado_pedido', self::ESTADO_APROVADO)
+            ->whereYear('ausencias.data_inicio', $ano)
+            ->select(
+                'ausencias.*',
+                'funcionarios.nome',
+                'funcionarios.cargo',
+                'funcionarios.data_inicio_contrato',
+            )
+            ->orderBy('funcionarios.nome', 'asc')
+            ->get()
+            ->map(function ($r) {
+                $r->data_inicio_f = date('d/m/Y', strtotime($r->data_inicio));
+                $r->data_fim_f = date('d/m/Y', strtotime($r->data_fim));
+                $saldo = $this->calcularSaldoFerias((int) $r->funcionario_id, $r->data_inicio_contrato);
+                $r->ferias_disponiveis_dias = $saldo['disponiveis'];
+                $r->valor_total_subsidio = (float) ($r->valor_total_subsidio ?? 0);
+                $r->valor_subsidio_ferias = (float) ($r->valor_subsidio_ferias ?? 0);
+                $r->saldo_subsidio = (float) ($r->saldo_subsidio ?? 0);
+                return $r;
+            });
+
+        $totalDias = (int) $registos->sum('dias');
+        $totalFuncionarios = $registos->unique('funcionario_id')->count();
+        $totalSubsidio = $registos->sum(fn ($r) => $r->valor_total_subsidio);
+
+        $pdf = app(PDF::class)->loadView('ferias.pdf', compact(
+            'registos',
+            'ano',
+            'totalDias',
+            'totalFuncionarios',
+            'totalSubsidio',
+        ))->setPaper('a4', 'portrait');
+
+        return $pdf->download("relatorio_ferias_{$ano}.pdf");
     }
 
     public function store(Request $request)
