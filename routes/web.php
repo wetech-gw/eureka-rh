@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FuncionarioController;
 use App\Http\Controllers\FeriasController;
+use App\Http\Controllers\FeriadoController;
 use App\Http\Controllers\AvaliacaoController;
 use App\Http\Controllers\PresencaController;
 use App\Http\Controllers\FolhaSalarialController;
@@ -124,6 +125,24 @@ Route::group([], function () {
         FeriasController::class,
         "relatorioPdf",
     ])->name("ferias.exportarPdf");
+
+    Route::delete("/ferias-ausencias/{id}", [FeriasController::class, "destroy"])->name(
+        "ferias.destroy",
+    );
+
+    // Rotas de Feriados (Nacionais e Internacionais)
+    Route::get("/feriados", [FeriadoController::class, "index"])->name(
+        "feriados.index",
+    );
+    Route::post("/feriados", [FeriadoController::class, "store"])->name(
+        "feriados.store",
+    );
+    Route::put("/feriados/{feriado}", [FeriadoController::class, "update"])->name(
+        "feriados.update",
+    );
+    Route::delete("/feriados/{feriado}", [FeriadoController::class, "destroy"])->name(
+        "feriados.destroy",
+    );
 
     // Rotas de Avaliações
     Route::get("/avaliacoes", [AvaliacaoController::class, "index"])->name(

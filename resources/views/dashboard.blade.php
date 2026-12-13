@@ -21,6 +21,23 @@
                         @endif
                     </a>
 
+                    <!-- ==========================================================
+                         🟢 NOVO: ÍCONE DE CALENDÁRIO DE FERIADOS
+                         ==========================================================
+                         Este botão abre a página de gestão de feriados
+                         (Nacionais e Internacionais). Fica posicionado entre
+                         o ícone de Mensagens e o de Atividade, conforme pedido.
+                         ========================================================== -->
+                    <a href="{{ route('feriados.index') }}" class="btn btn-light bg-white px-3 py-2 text-secondary fw-medium rounded-3 position-relative" style="font-size: 13px; text-decoration: none; height: 38px; display: flex; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.05);" title="Calendário de Feriados">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                        <span class="visually-hidden">Calendário de Feriados</span>
+                    </a>
+
                     @if(Auth::user()->role === 'Responsável')
                     <a href="{{ route('activity-logs.index') }}" class="btn btn-light bg-white px-3 py-2 text-secondary fw-medium rounded-3 position-relative" style="font-size: 13px; text-decoration: none; height: 38px; display: flex; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.05);" title="Atividade Recente">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
@@ -38,12 +55,6 @@
                     <a href="{{ route('documentos.index') }}" class="btn btn-light bg-white border px-3 py-2 text-secondary fw-medium rounded-3" style="font-size: 13px; text-decoration: none; height: 38px; display: flex; align-items: center;">
                         Registo de Documentos
                     </a>
-
-                    @if(Auth::user()->role !== 'CEO')
-                    <a href="{{ route('funcionarios.index') }}" class="btn text-white px-3 py-2 fw-medium rounded-3 d-flex align-items-center" style="background-color: var(--accent); font-size: 13px; text-decoration: none; height: 38px;">
-                        + Novo Funcionario
-                    </a>
-                    @endif
                 </div>
             </div>
 
@@ -251,6 +262,14 @@
             </div>
         </div>
         </div>
+
+        <!-- ==========================================================
+             🟢 NOVO: CALENDÁRIO ANUAL DE FERIADOS (Nacionais e Internacionais)
+             ==========================================================
+             Este calendário foi movido para a página de gestão de feriados
+             ({{ route('feriados.index') }}). Aqui no dashboard fica apenas o
+             ícone de acesso no topo da página.
+             ========================================================== -->
 
         <div class="row g-4 mb-4">
             <div class="col-lg-6">

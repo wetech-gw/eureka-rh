@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Barryvdh\DomPDF\PDF;
 use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -303,6 +304,22 @@ class FeriasController extends Controller
         return redirect()->back()->with('success', 'Registo atualizado com sucesso!');
     }
 
+    public function destroy($id)
+    {
+        $registo = DB::table('ausencias')->where('id', $id)->first();
+        if (! $registo) {
+            return back()->withErrors(['geral' => 'Registo não encontrado.']);
+        }
+
+        $nomeFunc = DB::table('funcionarios')->where('id', $registo->funcionario_id)->value('nome') ?? 'desconhecido';
+
+        DB::table('ausencias')->where('id', $id)->delete();
+
+        $this->logActivity('delete', 'Férias/Ausência', $id, 'Eliminou registo de férias de ' . $nomeFunc);
+
+        return back()->with('success', 'Registo de férias eliminado com sucesso!');
+    }
+
     private function calcularDadosSubsidioFerias(array $data): array
     {
         $estadoPedido = $data['estado_pedido'] ?? self::ESTADO_PENDENTE;
@@ -459,18 +476,53 @@ class FeriasController extends Controller
 
     /**
      * Conta apenas os dias úteis (segunda a sexta) de um intervalo de férias,
-     * sem considerar fins de semana como dias de gozo.
+     * sem considerar fins de semana nem feriados cadastrados como dias de gozo.
+     *
+     * Busca todos os feriados do ano de uma única vez para evitar múltiplas queries.
      */
     private function contarDiasUteis(Carbon $dataInicio, Carbon $dataFim): int
     {
+        $ano = $dataInicio->year;
+
+        // Carrega todos os feriados do ano como array de datas (data_inicio até data_fim)
+        $feriadosDatas = collect();
+        if (Schema::hasTable('feriados')) {
+            $feriados = DB::table('feriados')
+                ->whereYear('data_inicio', $ano)
+                ->orWhereYear('data_fim', $ano)
+                ->get(['data_inicio', 'data_fim']);
+
+            foreach ($feriados as $f) {
+                $inicio = Carbon::parse($f->data_inicio);
+                $fim = $f->data_fim ? Carbon::parse($f->data_fim) : $inicio;
+
+                $period = CarbonPeriod::create($inicio, $fim);
+                foreach ($period as $dia) {
+                    $feriadosDatas->push($dia->format('Y-m-d'));
+                }
+            }
+        }
+
         $inicio = $dataInicio->copy()->startOfDay();
         $fim = $dataFim->copy()->startOfDay();
 
         $dias = 0;
         while ($inicio->lte($fim)) {
-            if ($inicio->isWeekday()) {
-                $dias++;
+            $diaStr = $inicio->format('Y-m-d');
+
+            // Pula fins de semana (sábado=6, domingo=7)
+            if (! $inicio->isWeekday()) {
+                $inicio->addDay();
+                continue;
             }
+
+            // Pula feriados cadastrados
+            if ($feriadosDatas->contains($diaStr)) {
+                $inicio->addDay();
+                continue;
+            }
+
+            $dias++;
             $inicio->addDay();
         }
 
