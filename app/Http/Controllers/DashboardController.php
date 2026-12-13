@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB; // Garante a ligação à Base de Dados
 use Illuminate\Support\Facades\Auth; // 🟢 ADICIONADO: Garante o acesso ao utilizador logado
 use Carbon\Carbon; // Garante a gestão de datas do Laravel
+use App\Models\Feriado; // 🟢 ADICIONADO: Modelo dos feriados (Nacionais e Internacionais)
 
 class DashboardController extends Controller
 {
@@ -165,6 +166,17 @@ class DashboardController extends Controller
             )
             ->get();
 
+        // ==========================================================
+        // 🟢 NOVO: FERIADOS DO MÊS (Nacionais e Internacionais)
+        // ==========================================================
+        // Busca os feriados do mês corrente, agrupados por dia do mês.
+        // Resultado: coleção chaveada pelo dia (Ex: 5 => [Feriado, ...]).
+        // Usado na view para marcar os dias do mini-calendário mensal.
+        $feriadosMes = app(FeriadoController::class)->feriadosDoMes(
+            $mesAtualObjeto->year,
+            $mesAtualObjeto->month,
+        );
+
         // 8. RETORNO SEGURO PARA A VIEW (Com as variáveis incluídas)
         return view(
             "dashboard",
@@ -189,6 +201,7 @@ class DashboardController extends Controller
                 "diasComAusencia",
                 "presencasDetalhadasHoje",
                 "avisosFerias",
+                "feriadosMes", // 🟢 ADICIONADO: Feriados do mês para o mini-calendário
             ),
         );
     }
