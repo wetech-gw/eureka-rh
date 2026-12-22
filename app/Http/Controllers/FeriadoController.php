@@ -10,12 +10,14 @@ use Carbon\CarbonPeriod;
 class FeriadoController extends Controller
 {
     // Lista os feriados do ano corrente, para a página de gestão.
-    public function index()
+    public function index(Request $request)
     {
-        $ano = Carbon::now()->year;
+        $ano = (int) ($request->query('ano') ?? Carbon::now()->year);
 
         $feriados = Feriado::whereYear('data_inicio', $ano)
-            ->orWhereYear('data_fim', $ano)
+            ->orWhere(function ($q) use ($ano) {
+                $q->whereNotNull('data_fim')->whereYear('data_fim', $ano);
+            })
             ->orderBy('data_inicio')
             ->get();
 

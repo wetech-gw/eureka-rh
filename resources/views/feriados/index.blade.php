@@ -12,11 +12,19 @@
             <div>
                 <h1 class="font-serif display-5 fw-normal mb-1">Calendário de Feriados</h1>
                 <p class="text-accent fw-normal mb-0" style="font-size: 15px;">
-                    Gestão de feriados Nacionais e Internacionais do ano {{ \Carbon\Carbon::now()->year }}
+                    Gestão de feriados Nacionais e Internacionais do ano {{ $ano }}
                 </p>
             </div>
 
             <div class="d-flex gap-2">
+                <form method="GET" class="d-flex align-items-center gap-2">
+                    <label class="form-label mb-0 small fw-medium text-muted">Ano:</label>
+                    <select name="ano" class="form-select form-control-compact" onchange="this.form.submit()" style="width:110px; font-size:12px; height:38px;">
+                        @for($y = ($ano - 5); $y <= ($ano + 5); $y++)
+                            <option value="{{ $y }}" {{ $y == $ano ? 'selected' : '' }}>{{ $y }}</option>
+                        @endfor
+                    </select>
+                </form>
                 <a href="{{ route('dashboard') }}" class="btn btn-light bg-white px-3 py-2 text-secondary fw-medium rounded-3" style="font-size: 13px; text-decoration: none; height: 38px; display: flex; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg>
                     Voltar ao Dashboard
@@ -52,7 +60,7 @@
         <!-- Tabela / Lista de feriados do ano -->
         <div class="card-custom shadow-sm p-4 bg-white mb-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h3 class="fs-6 fw-bold text-dark m-0">Feriados cadastrados — {{ \Carbon\Carbon::now()->year }}</h3>
+                <h3 class="fs-6 fw-bold text-dark m-0">Feriados cadastrados — {{ $ano }}</h3>
                 <span class="badge bg-light text-dark border fw-medium small">
                     {{ $feriados->count() }} feriado{{ $feriados->count() !== 1 ? 's' : '' }}
                 </span>
