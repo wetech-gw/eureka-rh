@@ -271,6 +271,13 @@
                 @endif
 
                 <form action="{{ route('ferias.exportarPdf') }}" method="GET" class="d-flex align-items-center gap-2">
+                    <label class="form-label-compact mb-0" style="font-size:11px;">Empresa:</label>
+                    <select name="empresa" class="form-select form-control-compact" style="width:150px; font-size:12px;">
+                        <option value="todos" {{ request()->query('empresa', 'todos') == 'todos' ? 'selected' : '' }}>Todos</option>
+                        @foreach($empresas ?? [] as $empresa)
+                            <option value="{{ $empresa }}" {{ request()->query('empresa') == $empresa ? 'selected' : '' }}>{{ $empresa }}</option>
+                        @endforeach
+                    </select>
                     <label class="form-label-compact mb-0" style="font-size:11px;">Ano:</label>
                     <select name="ano" class="form-select form-control-compact" style="width:110px; font-size:12px;">
                         @php

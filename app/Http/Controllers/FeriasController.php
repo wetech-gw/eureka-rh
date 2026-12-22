@@ -84,6 +84,11 @@ class FeriasController extends Controller
                 return $r;
             });
 
+        $empresas = DB::table('funcionarios')
+            ->where('estado', 'Activo')
+            ->distinct()
+            ->pluck('empresa');
+
         return view(
             'ferias',
             compact(
@@ -93,6 +98,7 @@ class FeriasController extends Controller
                 'funcionarios',
                 'registos',
                 'avisosFerias',
+                'empresas',
             ),
         );
     }
@@ -100,19 +106,27 @@ class FeriasController extends Controller
     public function relatorioPdf(Request $request)
     {
         $ano = (int) ($request->query('ano') ?? Carbon::now()->year);
+        $empresa = $request->query('empresa', 'todos');
 
-        $registos = DB::table('ausencias')
+        $query = DB::table('ausencias')
             ->join('funcionarios', 'ausencias.funcionario_id', '=', 'funcionarios.id')
             ->where('ausencias.tipo', self::TIPO_FERIAS_ANUAIS)
             ->where('ausencias.estado_pedido', self::ESTADO_APROVADO)
+            ->where('funcionarios.estado', 'Activo')
             ->whereYear('ausencias.data_inicio', $ano)
             ->select(
                 'ausencias.*',
                 'funcionarios.nome',
                 'funcionarios.cargo',
                 'funcionarios.data_inicio_contrato',
-            )
-            ->orderBy('funcionarios.nome', 'asc')
+                'funcionarios.empresa',
+            );
+
+        if ($empresa && $empresa !== 'todos') {
+            $query->where('funcionarios.empresa', $empresa);
+        }
+
+        $registos = $query->orderBy('funcionarios.nome', 'asc')
             ->get()
             ->map(function ($r) {
                 $r->data_inicio_f = date('d/m/Y', strtotime($r->data_inicio));
@@ -129,15 +143,29 @@ class FeriasController extends Controller
         $totalFuncionarios = $registos->unique('funcionario_id')->count();
         $totalSubsidio = $registos->sum(fn ($r) => $r->valor_total_subsidio);
 
+        $empresas = DB::table('funcionarios')
+            ->where('estado', 'Activo')
+            ->distinct()
+            ->pluck('empresa');
+
+        $empresaSelecionada = $empresa === 'todos' ? 'todos' : $empresa;
+
         $pdf = app(PDF::class)->loadView('ferias.pdf', compact(
             'registos',
             'ano',
+            'empresa',
+            'empresaSelecionada',
+            'empresas',
             'totalDias',
             'totalFuncionarios',
             'totalSubsidio',
         ))->setPaper('a4', 'portrait');
 
-        return $pdf->download("relatorio_ferias_{$ano}.pdf");
+        $nomeArquivo = $empresa === 'todos'
+            ? "relatorio_ferias_{$ano}.pdf"
+            : "relatorio_ferias_" . str_replace(' ', '_', $empresa) . "_{$ano}.pdf";
+
+        return $pdf->download($nomeArquivo);
     }
 
     public function store(Request $request)

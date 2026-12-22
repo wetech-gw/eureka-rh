@@ -46,11 +46,29 @@ class Feriado extends Model
     /**
      * Monta um array agrupado por dia do mês corrente, pronto para a view.
      * Expande feriados de múltiplos dias dia a dia.
+     * Inclui feriados que iniciam no mês ou que terminam no mês (cross-year / multi-mes).
      * Exemplo: [5 => [Feriado, ...], 6 => [Feriado, ...], 25 => [Feriado]]
      */
     public function scopeDoMes($query, int $ano, int $mes)
     {
-        return $query->doAno($ano)->whereMonth('data_inicio', $mes)->get();
+        $inicioMes = Carbon::create($ano, $mes, 1)->startOfDay();
+        $fimMes = Carbon::create($ano, $mes, 1)->endOfMonth()->endOfDay();
+
+        return $query->where(function ($q) use ($inicioMes, $fimMes) {
+            $q->where(function ($q1) use ($inicioMes, $fimMes) {
+                // Começa dentro do mês
+                $q1->whereBetween('data_inicio', [$inicioMes, $fimMes]);
+            })->orWhere(function ($q2) use ($inicioMes, $fimMes) {
+                // Termina dentro do mês (cobre feriados cross-year que iniciam no ano/mes anterior)
+                $q2->whereNotNull('data_fim')
+                    ->whereBetween('data_fim', [$inicioMes, $fimMes]);
+            })->orWhere(function ($q3) use ($inicioMes, $fimMes) {
+                // Abrange o mes inteiro (inicio antes e fim depois)
+                $q3->where('data_inicio', '<=', $inicioMes)
+                    ->whereNotNull('data_fim')
+                    ->where('data_fim', '>=', $fimMes);
+            });
+        })->orderBy('data_inicio');
     }
 
     /**
