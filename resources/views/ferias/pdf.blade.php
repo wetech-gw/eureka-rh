@@ -255,7 +255,9 @@
             <table>
                 <tr>
                     <td class="logo-col">
-                        <img src="{{ public_path('eureka.jpeg') }}" alt="Eureka Consulting">
+                        @if(file_exists(public_path('eureka.jpeg')))
+                            <img src="{{ public_path('eureka.jpeg') }}" alt="Eureka Consulting">
+                        @endif
                     </td>
                     <td class="left-col">
                         <h1>Relatório de Férias</h1>
@@ -367,7 +369,7 @@
             <table class="assinatura">
                 <tr>
                     <td style="text-align: right;">
-                        <div class="nome">Responsável de RH: {{ Auth::user()->name }}</div>
+                        <div class="nome">Responsável de RH: {{ Auth::user() ? Auth::user()->name : 'Sistema' }}</div>
                     </td>
                 </tr>
             </table>
