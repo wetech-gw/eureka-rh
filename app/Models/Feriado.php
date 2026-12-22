@@ -49,7 +49,7 @@ class Feriado extends Model
      * Inclui feriados que iniciam no mês ou que terminam no mês (cross-year / multi-mes).
      * Exemplo: [5 => [Feriado, ...], 6 => [Feriado, ...], 25 => [Feriado]]
      */
-    public function scopeDoMes($query, int $ano, int $mes)
+    public function scopeDoMes($query, int $ano, int $mes): \Illuminate\Support\Collection
     {
         $inicioMes = Carbon::create($ano, $mes, 1)->startOfDay();
         $fimMes = Carbon::create($ano, $mes, 1)->endOfMonth()->endOfDay();
@@ -68,7 +68,7 @@ class Feriado extends Model
                     ->whereNotNull('data_fim')
                     ->where('data_fim', '>=', $fimMes);
             });
-        })->orderBy('data_inicio');
+        })->orderBy('data_inicio')->get();
     }
 
     /**
